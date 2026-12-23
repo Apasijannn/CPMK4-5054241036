@@ -121,11 +121,15 @@ def run_lama(image, mask, model, device):
 
 
 def save_comparison(rows, path):
-    grid = Image.new('RGB', (1014, 1000), '#f2f2f2')
+    columns = ('Acuan', 'Input', 'Telea', 'Navier-Stokes', 'LaMa')
+    first_column_x = 70
+    column_step = 235
+    grid_width = first_column_x + len(columns) * column_step + 4
+    grid = Image.new('RGB', (grid_width, 1000), '#f2f2f2')
     draw = ImageDraw.Draw(grid)
     font = ImageFont.load_default(size=18)
-    for col, name in enumerate(('Input', 'Telea', 'Navier-Stokes', 'LaMa')):
-        draw.text((70 + col * 235, 15), name, fill='#202020', font=font)
+    for col, name in enumerate(columns):
+        draw.text((first_column_x + col * column_step, 15), name, fill='#202020', font=font)
 
     for row, (percent, images) in enumerate(rows):
         top = 47 + row * 316
@@ -133,9 +137,10 @@ def save_comparison(rows, path):
         for col, pixels in enumerate(images):
             preview = Image.fromarray(pixels)
             preview.thumbnail((222, 295), Image.Resampling.LANCZOS)
-            left = 70 + col * 235 + (222 - preview.width) // 2
+            left = first_column_x + col * column_step + (222 - preview.width) // 2
             grid.paste(preview, (left, top))
     grid.save(path)
+    return grid
 
 
 def score_outputs(reference, outputs, lpips_model, device):
@@ -211,7 +216,7 @@ def run_photo(key, output_root, lama_model, lpips_model, device):
                 'psnr_penuh_db': full_scores[index][0],
                 'ssim_penuh': full_scores[index][1], 'lpips_penuh': full_scores[index][2],
             })
-        grid_rows.append((percent, (observed, *outputs)))
+        grid_rows.append((percent, (reference, observed, *outputs)))
 
     save_comparison(grid_rows, destination / 'perbandingan.png')
     print(f'{label}: {len(records)} hasil', flush=True)
