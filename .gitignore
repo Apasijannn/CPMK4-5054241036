@@ -1,6 +1,9 @@
 __pycache__/
+.ipynb_checkpoints/
 .venv/
-models/
-results/pagar_*/
-results/tekstur/
-results/batch/
+/models/
+/results/*
+!/results/pagar_25/
+/results/pagar_25/*
+!/results/pagar_25/acuan.png
+!/results/pagar_25/mask.png
